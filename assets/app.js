@@ -135,18 +135,7 @@ function shell(screen) {
   app.replaceChildren(brand(), screen);
 }
 function progressBar() {
-  const wrap = el("div", "progress-wrap");
-  const label = el("p", "progress-label", `Pergunta ${step} de ${TOTAL_QUESTIONS}`);
-  const bar = el("div", "progress");
-  bar.setAttribute("role", "progressbar");
-  bar.setAttribute("aria-valuemin", "0");
-  bar.setAttribute("aria-valuemax", String(TOTAL_QUESTIONS));
-  bar.setAttribute("aria-valuenow", String(step));
-  const fill = el("i");
-  fill.style.width = `${step / TOTAL_QUESTIONS * 100}%`;
-  bar.append(fill);
-  wrap.append(label, bar);
-  return wrap;
+  return el("p", "step-label", `${step} de ${TOTAL_QUESTIONS}`);
 }
 function backButton() {
   const button = el("button", "back", "← Voltar");
@@ -246,15 +235,14 @@ function unknownButton(label, explanation, onPick) {
 }
 function renderIntro() {
   const screen = el("section", "screen card intro");
-  const badge = el("p", "badge", "100% privado — seus dados não saem do seu navegador. Nada é armazenado.");
+  const badge = el("p", "kicker", "Diagnóstico gratuito");
   const title = el("h1", "title");
-  title.append(document.createTextNode("Você que fez seu app com IA: "), el("span", undefined, "quanto ele custa quando gente de verdade entrar?"));
-  const sub = el("p", "sub", "Responde 6 perguntas sobre como teu app foi montado. No fim sai um laudo: quanto ele desperdiça por mês e com quantas pessoas ao mesmo tempo ele trava.");
-  const pills = el("p", "meta-line", "6 perguntas · 1 minuto · sem login · tem botão “não sei”");
+  title.textContent = "Teu app aguenta crescer?";
+  const sub = el("p", "sub", "6 perguntas. 1 minuto. No fim, quanto ele desperdiça por mês.");
+  const pills = el("p", "privacy", "Nada sai do teu navegador.");
   const start = nextButton("Começar →");
   start.classList.add("start");
-  const note = el("p", "intro-note", "Nada é enviado para servidor. O resultado só sai daqui se você apertar o botão do WhatsApp no fim.");
-  screen.append(badge, title, sub, pills, start, note);
+  screen.append(badge, title, sub, start, pills);
   shell(screen);
 }
 function comparisonBar(label, valueBrl, maxBrl, kind) {
@@ -271,7 +259,7 @@ function comparisonBar(label, valueBrl, maxBrl, kind) {
 function renderResult() {
   const d = diagnose(inputs);
   const screen = el("section", "screen card result");
-  const heading = el("h2", "question", "Seu diagnóstico de risco");
+  const heading = el("h2", "question", "Seu diagnóstico");
   heading.tabIndex = -1;
   const scoreWrap = el("div", "score-wrap");
   const ring = el("div", "score-ring");
@@ -320,50 +308,28 @@ function render() {
       renderIntro();
       break;
     case 1:
-      questionScreen("Qual IA seu app usa para responder?", "É o modelo que você paga por uso. Geralmente está no código ou na tela da plataforma onde você montou o app.", optionList(MODELS, {
-        gpt4o: "OpenAI, o mais comum em apps do Lovable/Bolt",
-        claude: "Anthropic, comum em agentes e código",
-        gemini: "Google, rápido e barato",
-        mini: "Versões econômicas, tipo GPT-4o mini",
-        unknown: "Sem problema, a gente estima pelo cenário comum"
-      }, inputs.model, (v) => inputs.model = v));
+      questionScreen("Qual IA teu app usa?", "O modelo que você paga por uso.", optionList(MODELS, {}, inputs.model, (v) => inputs.model = v));
       break;
     case 2: {
       const body = el("div");
       body.append(slider(1, 10, 1, inputs.callsPerAction, (v) => `${v} ${v === 1 ? "chamada" : "chamadas"}`, (v) => {
         inputs.callsPerAction = v;
         inputs.callsUnknown = false;
-      }, ["1 = direta", "10 = agente em corrente"]), unknownButton("Não sei, nunca contei isso", `Tudo bem: assumimos ${UNKNOWN_CALLS_ESTIMATE} chamadas, típico de app com agente. A auditoria confirma o número real.`, () => {
+      }, ["1 = direta", "10 = agente em corrente"]), unknownButton("Não sei, nunca contei isso", `Assumimos ${UNKNOWN_CALLS_ESTIMATE} chamadas. A auditoria confirma.`, () => {
         inputs.callsPerAction = UNKNOWN_CALLS_ESTIMATE;
         inputs.callsUnknown = true;
       }));
-      questionScreen("Para uma ação do usuário, quantas vezes seu app chama a IA?", "Ele clica uma vez, mas por trás um agente pode chamar a IA várias vezes em sequência — e você paga todas.", body, true);
+      questionScreen("Quantas vezes ele chama a IA por ação?", "Ele clica uma vez. Por trás, pode chamar várias — e você paga todas.", body, true);
       break;
     }
     case 3:
-      questionScreen("O que seu app manda para a IA a cada mensagem?", "Quanto mais texto vai junto, mais você paga — mesmo que a pergunta do usuário seja curta.", optionList(CONTEXTS, {
-        lean: "Só a pergunta e o essencial",
-        history: "A conversa toda, do começo, em toda mensagem",
-        rag: "Trechos de documentos sem limite de tamanho",
-        unknown: "Assumimos o histórico inteiro, o mais comum"
-      }, inputs.context, (v) => inputs.context = v));
+      questionScreen("O que ele manda pra IA a cada mensagem?", "Quanto mais texto vai junto, mais você paga.", optionList(CONTEXTS, {}, inputs.context, (v) => inputs.context = v));
       break;
     case 4:
-      questionScreen("Se duas pessoas fazem a mesma pergunta, seu app reaproveita a resposta?", "Isso se chama cache: guardar a resposta pronta em vez de pagar a IA de novo pela mesma coisa.", optionList(CACHES, {
-        none: "Cada pergunta é paga como se fosse nova",
-        basic: "Só reaproveita se a pergunta for idêntica",
-        semantic: "Reaproveita mesmo com palavras diferentes",
-        unknown: "Assumimos que não reaproveita"
-      }, inputs.cache, (v) => inputs.cache = v));
+      questionScreen("Pergunta repetida: ele reaproveita a resposta?", "Guardar a resposta pronta em vez de pagar de novo.", optionList(CACHES, {}, inputs.cache, (v) => inputs.cache = v));
       break;
     case 5:
-      questionScreen("Como seu app busca os dados para montar a tela principal?", "Pensa na tela inicial: ele busca uma lista e depois faz uma consulta separada para cada item dela?", optionList(DATABASES, {
-        ok: "Uma busca só traz tudo que a tela precisa",
-        nplus1: "A lista vem, depois uma consulta por item",
-        noindex: "A busca varre a tabela inteira, demora",
-        direct: "Sem servidor no meio, direto do navegador",
-        unknown: "Assumimos o padrão mais comum em app de IA"
-      }, inputs.database, (v) => inputs.database = v));
+      questionScreen("Como ele busca os dados da tela inicial?", "Na tela inicial, como os dados chegam?", optionList(DATABASES, {}, inputs.database, (v) => inputs.database = v));
       break;
     case 6: {
       const body = el("div");
@@ -378,8 +344,8 @@ function render() {
         });
         presets.append(chip);
       }
-      body.append(slider(10, 5000, 10, inputs.usersPerDay, (v) => `${v.toLocaleString("pt-BR")} usuários/dia`, (v) => inputs.usersPerDay = v, ["10", "5.000"]), presets, el("p", "hint actions-hint", "E quantas ações cada usuário faz por dia, mais ou menos?"), slider(1, 30, 1, inputs.actionsPerUserPerDay, (v) => `${v} ações/usuário/dia`, (v) => inputs.actionsPerUserPerDay = v, ["1", "30"]));
-      questionScreen("Quantos usuários por dia você espera no lançamento?", "Seja honesto com a meta, não com o sonho. Dá para arrastar e ver o tamanho do problema mudar no resultado.", body, true);
+      body.append(slider(10, 5000, 10, inputs.usersPerDay, (v) => `${v.toLocaleString("pt-BR")} usuários/dia`, (v) => inputs.usersPerDay = v, ["10", "5.000"]), presets, el("p", "hint actions-hint", "Ações por usuário/dia?"), slider(1, 30, 1, inputs.actionsPerUserPerDay, (v) => `${v} ações/usuário/dia`, (v) => inputs.actionsPerUserPerDay = v, ["1", "30"]));
+      questionScreen("Quantos usuários por dia no lançamento?", "Meta honesta, não o sonho.", body, true);
       break;
     }
     default:
