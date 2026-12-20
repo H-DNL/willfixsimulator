@@ -246,14 +246,11 @@ function unknownButton(label, explanation, onPick) {
 }
 function renderIntro() {
   const screen = el("section", "screen card intro");
-  const badge = el("p", "badge", "\uD83D\uDD12 100% Privado: Seus dados não saem do seu navegador. Nenhuma informação é armazenada.");
+  const badge = el("p", "badge", "100% privado — seus dados não saem do seu navegador. Nada é armazenado.");
   const title = el("h1", "title");
   title.append(document.createTextNode("Você que fez seu app com IA: "), el("span", undefined, "quanto ele custa quando gente de verdade entrar?"));
-  const sub = el("p", "sub", "Descubra em 1 minuto quanto seu app pode desperdiçar por mês — e com quantas pessoas ao mesmo tempo ele trava.");
-  const pills = el("div", "pills");
-  for (const text of ["6 perguntas", "Sem login", "Tem botão “não sei”"]) {
-    pills.append(el("span", "pill", text));
-  }
+  const sub = el("p", "sub", "Responde 6 perguntas sobre como teu app foi montado. No fim sai um laudo: quanto ele desperdiça por mês e com quantas pessoas ao mesmo tempo ele trava.");
+  const pills = el("p", "meta-line", "6 perguntas · 1 minuto · sem login · tem botão “não sei”");
   const start = nextButton("Começar →");
   start.classList.add("start");
   const note = el("p", "intro-note", "Nada é enviado para servidor. O resultado só sai daqui se você apertar o botão do WhatsApp no fim.");
