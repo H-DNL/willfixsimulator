@@ -55,4 +55,10 @@ describe("buildWhatsAppLink", () => {
     expect(decodeURIComponent(link)).toContain("risco 65/100");
     expect(decodeURIComponent(link)).toContain("Gargalo principal:");
   });
+
+  test("quem não sabe as chamadas é identificado na mensagem", () => {
+    const inputs = { ...typical, callsPerAction: 4, callsUnknown: true };
+    const link = buildWhatsAppLink(diagnose(inputs), inputs);
+    expect(decodeURIComponent(link)).toContain("Não sei quantas vezes meu app chama a IA");
+  });
 });

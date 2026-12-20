@@ -18,6 +18,8 @@ import {
 export interface Inputs {
   model: ModelKey;
   callsPerAction: number;
+  /** True quando o usuário respondeu "não sei" e usamos a estimativa padrão. */
+  callsUnknown?: boolean;
   context: ContextKey;
   cache: CacheKey;
   database: DbKey;
@@ -149,6 +151,9 @@ export function buildWhatsAppLink(diagnosis: Diagnosis, inputs: Inputs): string 
     `${formatBrl(diagnosis.wasteBrlPerMonth)}/mês com ` +
     `${inputs.usersPerDay.toLocaleString("pt-BR")} usuários/dia. ` +
     `Gargalo principal: ${diagnosis.bottlenecks[0]?.title ?? "a confirmar"}. ` +
+    (inputs.callsUnknown
+      ? "Não sei quantas vezes meu app chama a IA por ação. "
+      : "") +
     `Gostaria de saber como funciona a auditoria técnica.`;
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
