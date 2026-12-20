@@ -210,7 +210,7 @@ function renderIntro(): void {
     "Descubra em 1 minuto quanto seu app pode desperdiçar por mês — e com quantas pessoas ao mesmo tempo ele trava.",
   );
   const pills = el("div", "pills");
-  for (const text of ["6 perguntas simples", "Sem login nem e-mail", "Não sabe? Tem botão pra isso"]) {
+  for (const text of ["6 perguntas", "Sem login", "Tem botão “não sei”"]) {
     pills.append(el("span", "pill", text));
   }
   const start = nextButton("Começar →");
